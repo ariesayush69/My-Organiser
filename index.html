@@ -1,0 +1,1755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>My Organizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f2f4f0;
+        --surface: #ffffff;
+        --surface-2: #eef1ec;
+        --ink: #1b2420;
+        --ink-soft: #4c5a53;
+        --ink-faint: #7c8a82;
+        --line: #dde3dc;
+        --accent: #17714a;
+        --accent-strong: #0f5c3b;
+        --accent-soft: #e2f1e8;
+        --amber: #9a6206;
+        --amber-soft: #fbf0da;
+        --red: #b3261e;
+        --red-soft: #fbe7e5;
+        --blue: #17557e;
+        --blue-soft: #e3eef7;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(20, 35, 28, .06), 0 8px 24px -18px rgba(20, 35, 28, .35);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121614;
+          --surface: #1b211e;
+          --surface-2: #232a26;
+          --ink: #e9efeb;
+          --ink-soft: #aebbb3;
+          --ink-faint: #7e8d84;
+          --line: #2e3833;
+          --accent: #4cc084;
+          --accent-strong: #7ad3a4;
+          --accent-soft: #1d3329;
+          --amber: #e0aa4e;
+          --amber-soft: #3a2f18;
+          --red: #f08a84;
+          --red-soft: #3d2220;
+          --blue: #7ab5dd;
+          --blue-soft: #1d2f3d;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 26px -18px rgba(0,0,0,.7);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      a { color: var(--accent-strong); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px 64px; }
+
+      /* ---------- Top ---------- */
+      .topbar {
+        display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px;
+        padding: 30px 0 18px;
+      }
+      .topbar .date-line { color: var(--ink-soft); font-weight: 600; font-size: .95rem; }
+      h1 {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: clamp(2rem, 5vw, 2.9rem);
+        line-height: 1.05; margin: 2px 0 0; font-weight: 700; letter-spacing: -.01em;
+      }
+      .sample-tag {
+        display: inline-block; vertical-align: middle; margin-left: 10px;
+        font-family: "Manrope", sans-serif; font-size: .72rem; font-weight: 800;
+        letter-spacing: .08em; text-transform: uppercase;
+        color: var(--amber); background: var(--amber-soft);
+        padding: 4px 10px; border-radius: 999px;
+      }
+      .stats { display: flex; flex-wrap: wrap; gap: 16px; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 10px 16px; min-width: 108px; box-shadow: var(--shadow);
+      }
+      .stat b { display: block; font-size: 1.45rem; line-height: 1.1; font-weight: 800; }
+      .stat span { font-size: .78rem; color: var(--ink-soft); font-weight: 600; }
+
+      /* ---------- Section nav ---------- */
+      .secnav {
+        display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 18px;
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+      }
+      .secnav button {
+        color: var(--ink); font-weight: 700; font-size: .9rem;
+        background: var(--surface); border: 1px solid var(--line);
+        padding: 9px 16px; border-radius: 999px; min-height: 40px;
+        display: inline-flex; align-items: center;
+      }
+      .secnav button:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .secnav button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .secnav button.active { color: #0d1512; } }
+      .is-hidden { display: none !important; }
+      .nav-add-hw {
+        margin-left: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-weight: 800; font-size: .9rem; padding: 9px 16px; border-radius: 999px; min-height: 40px;
+      }
+      .nav-add-hw:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .res-conditional { display: none; }
+      .res-conditional.show { display: block; }
+      .subject-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+      .subject-chip {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        font-weight: 800; font-size: .82rem; padding: 6px 13px; border-radius: 999px; min-height: 34px;
+      }
+      .subject-chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .subject-chip.selected { color: #0d1512; } }
+      .vision-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px 20px;
+      }
+      .vision-card p { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.6; color: var(--ink); }
+      .vision-card p:last-child { margin-bottom: 0; color: var(--ink-soft); font-size: .95rem; }
+      .sub-label { font-size: .78rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); margin: 18px 0 10px; }
+      .sub-label:first-child { margin-top: 0; }
+      .apply-note { font-size: .85rem; font-weight: 700; color: var(--accent-strong); margin-top: 8px; }
+      .day-apply {
+        width: 100%; margin-top: 8px; border: 1px dashed var(--line); background: transparent;
+        color: var(--ink-soft); font-weight: 700; font-size: .78rem; border-radius: 8px; padding: 6px 8px; min-height: 32px;
+      }
+      .day-apply:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+
+      /* ---------- Alerts — macOS Notification Centre style: frosted-glass cards,
+         stacked with a slight overlap, app-icon tile left, bold title + time
+         on the top row, message text below ---------- */
+      .alerts { display: flex; flex-direction: column; margin-bottom: 26px; }
+      .alert {
+        position: relative;
+        display: flex; gap: 12px; align-items: flex-start;
+        border-radius: 20px; padding: 14px 16px 16px;
+        background: color-mix(in srgb, var(--surface) 68%, transparent);
+        -webkit-backdrop-filter: blur(16px) saturate(1.6);
+        backdrop-filter: blur(16px) saturate(1.6);
+        border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+        box-shadow: 0 14px 34px -14px rgba(15, 25, 20, .35), 0 2px 8px rgba(15, 25, 20, .08);
+        font-size: .95rem;
+      }
+      .alert + .alert { margin-top: -5px; }
+      @media (prefers-color-scheme: dark) {
+        .alert { border-color: rgba(255,255,255,.13); box-shadow: 0 14px 34px -14px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.45); }
+      }
+      .alert-icon {
+        flex: none; width: 40px; height: 40px; border-radius: 11px; margin-top: 1px;
+        display: inline-flex; align-items: center; justify-content: center; color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 8px rgba(15,25,20,.22);
+      }
+      .alert.overdue .alert-icon { background: var(--red); }
+      .alert.today .alert-icon { background: var(--amber); }
+      .alert.soon .alert-icon { background: var(--blue); }
+      @media (prefers-color-scheme: dark) { .alert-icon { color: #17130c; } }
+      .alert-main { flex: 1; min-width: 0; }
+      .alert-top { display: flex; align-items: flex-start; gap: 8px; }
+      .alert-title { font-weight: 800; font-size: .98rem; line-height: 1.3; flex: 1; min-width: 0; }
+      .alert-time { flex: none; color: var(--ink-faint); font-weight: 600; font-size: .78rem; white-space: nowrap; padding-top: 3px; }
+      .alert-text { color: var(--ink); font-size: .94rem; font-weight: 600; line-height: 1.45; margin-top: 1px; overflow-wrap: break-word; }
+      .alert-note { color: var(--ink-soft); font-size: .88rem; line-height: 1.45; margin-top: 2px; overflow-wrap: break-word; }
+      .alert .dismiss-btn {
+        flex: none; width: 26px; height: 26px; min-height: 26px;
+        border: none; background: rgba(0,0,0,.05); color: var(--ink-soft);
+        border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: .8rem; line-height: 1; padding: 0;
+      }
+      .alert .dismiss-btn:hover { background: rgba(0,0,0,.1); color: var(--ink); }
+      @media (prefers-color-scheme: dark) { .alert .dismiss-btn { background: rgba(255,255,255,.1); } .alert .dismiss-btn:hover { background: rgba(255,255,255,.18); } }
+      .alerts-empty {
+        border: 1px dashed var(--line); border-radius: 20px;
+        padding: 14px 16px; color: var(--ink-soft); font-weight: 600; font-size: .95rem;
+        background: var(--surface);
+      }
+      /* ---------- Notification Centre — corner panel sliding in from the
+         right edge (macOS style): frosted panel, "Notification Centre"
+         heading with an X to close, stacked frosted cards inside.
+         Opened from the Alerts bell button in the top-right corner. ---------- */
+      .nc-trigger {
+        flex: none;
+        margin-left: auto;
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-weight: 800; font-size: .9rem; border-radius: 999px;
+        padding: 9px 15px 9px 13px; min-height: 42px; box-shadow: var(--shadow);
+      }
+      .nc-trigger:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .nc-trigger svg { flex: none; }
+      .nc-badge {
+        background: var(--red); color: #fff;
+        min-width: 22px; height: 22px; border-radius: 999px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .76rem; font-weight: 800; line-height: 1; padding: 0 6px;
+      }
+      .nc-scrim {
+        position: fixed; inset: 0; z-index: 75;
+        background: rgba(10, 16, 13, .22);
+        opacity: 0; transition: opacity .28s ease;
+      }
+      .nc-scrim.show { opacity: 1; }
+      .nc-scrim[hidden] { display: none; }
+      .nc-panel {
+        position: fixed; top: 0; right: 0; z-index: 80;
+        width: min(400px, 94vw); height: 100dvh;
+        display: flex; flex-direction: column;
+        background: color-mix(in srgb, var(--bg) 72%, transparent);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        backdrop-filter: blur(22px) saturate(1.5);
+        border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+        box-shadow: -18px 0 44px -18px rgba(10, 20, 15, .45);
+        transform: translateX(106%);
+        visibility: hidden;
+        transition: transform .32s cubic-bezier(.32, .72, .28, 1), visibility 0s linear .32s;
+      }
+      .nc-panel.open {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform .32s cubic-bezier(.32, .72, .28, 1), visibility 0s;
+      }
+      @media (prefers-color-scheme: dark) {
+        .nc-panel { border-left-color: rgba(255,255,255,.12); box-shadow: -18px 0 44px -14px rgba(0,0,0,.8); }
+      }
+      .nc-head {
+        flex: none; display: flex; align-items: center; gap: 10px;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 6px;
+      }
+      .nc-title {
+        font-family: "Manrope", system-ui, sans-serif;
+        font-size: 1.28rem; font-weight: 800; letter-spacing: -.01em; margin: 0; flex: 1; min-width: 0;
+      }
+      .nc-close {
+        flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0;
+        border: none; border-radius: 999px;
+        background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink-soft);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .nc-close:hover { background: color-mix(in srgb, var(--ink) 18%, transparent); color: var(--ink); }
+      .nc-sub { flex: none; padding: 0 18px 12px; color: var(--ink-soft); font-weight: 700; font-size: .85rem; }
+      .nc-panel .alerts {
+        flex: 1; overflow-y: auto; overscroll-behavior: contain;
+        margin-bottom: 0; padding: 2px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nc-panel, .nc-scrim { transition: none; }
+      }
+
+      /* ---------- Quick resources bar (above the filter) ---------- */
+      .quickbar {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 16px;
+      }
+      .quickbar-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      .quickbar-head .qb-title { font-weight: 800; font-size: .98rem; }
+      .quickbar-head .qb-count { color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
+      .quickbar-head .qb-toggle {
+        margin-left: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-weight: 800; font-size: .82rem; border-radius: 999px; padding: 7px 14px; min-height: 36px;
+      }
+      .quickbar-head .qb-toggle:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .quickbar.collapsed .quickbar-head { margin-bottom: 0; }
+      .quickbar.collapsed .quick-body { display: none; }
+      .quick-subrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      .quick-subrow .qb-sub { color: var(--ink-soft); font-size: .85rem; font-weight: 600; }
+      .quick-subrow .add-btn { margin-left: auto; }
+      .quickbar .add-form { margin: 10px 0 4px; }
+      .quickbar .quick-links { margin-top: 2px; }
+
+      /* ---------- Simple (quiet) add buttons ---------- */
+      .add-btn.simple-btn {
+        background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft);
+        font-weight: 700; box-shadow: none;
+      }
+      .add-btn.simple-btn:hover { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+
+      /* ---------- Two blocks per row (homework + pending, same blocks as Ongoing programs) ---------- */
+      .two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+      .two-grid .card { margin-bottom: 0; height: 100%; }
+      .two-grid .empty-note { grid-column: 1 / -1; }
+      @media (max-width: 680px) { .two-grid { grid-template-columns: 1fr; } }
+      /* Homework / pending cards reuse the Ongoing programs block format (.card.prog-card):
+         prog-head with prog-name + prog-sub, prog-note body, solid tick-btn at the bottom. */
+      .card.done .prog-name { text-decoration: line-through; }
+      .prog-card .task-actions { margin-left: auto; flex: none; display: flex; gap: 6px; }
+      .prog-card .task-foot { margin-top: auto; padding-top: 12px; }
+      .prog-card .task-foot .tick-btn { margin-top: 0; }
+
+      /* ---------- Week planner: apply-to-all-days checkbox ---------- */
+      .apply-check {
+        display: flex; align-items: center; gap: 8px; margin-top: 12px;
+        font-size: .82rem; font-weight: 600; color: var(--ink-soft); cursor: pointer; width: fit-content;
+      }
+      .apply-check input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; flex: none; }
+      .clear-planner-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 8px 14px; min-height: 40px;
+      }
+      .clear-planner-btn:hover { border-color: var(--red); color: var(--red); }
+      .clear-planner-btn.confirm { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+      /* ---------- Vision list ---------- */
+      .vision-list { display: grid; gap: 10px; }
+      .vision-item {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 13px 16px;
+        font-size: 1.02rem; font-weight: 700;
+      }
+      .vision-item .v-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+      .vision-item .icon-btn { margin-left: auto; }
+
+      /* ---------- Sections & cards ---------- */
+      section { margin-bottom: 34px; scroll-margin-top: 122px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      h2 {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 1.65rem; margin: 0; font-weight: 700; letter-spacing: -.01em;
+      }
+      .sec-head p { margin: 0; color: var(--ink-soft); font-size: .92rem; font-weight: 500; }
+      .add-btn {
+        margin-left: auto; border: 1px solid var(--accent); color: var(--accent-strong);
+        background: var(--accent-soft); font-weight: 800; font-size: .88rem;
+        padding: 8px 16px; border-radius: 999px; min-height: 40px;
+      }
+      .add-btn:hover { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .add-btn:hover { color: #0d1512; } }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+      @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 16px 18px; margin-bottom: 12px;
+      }
+      .card.done { opacity: .62; }
+      .card.done .item-title { text-decoration: line-through; }
+      .item-top { display: flex; gap: 10px; align-items: flex-start; }
+      .item-title { font-weight: 800; font-size: 1.02rem; line-height: 1.35; }
+      .item-meta { color: var(--ink-soft); font-size: .86rem; font-weight: 600; margin-top: 3px; }
+      .item-actions { margin-left: auto; display: flex; gap: 6px; flex: none; }
+      .icon-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        border-radius: 9px; width: 38px; height: 38px; min-height: 38px;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+      }
+      .icon-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .done-btn {
+        border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-strong);
+        font-weight: 800; font-size: .82rem; border-radius: 9px; padding: 6px 12px; min-height: 38px;
+      }
+      .done-btn:hover { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .done-btn:hover { color: #0d1512; } }
+
+      .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+      .chip {
+        font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+        background: var(--surface-2); color: var(--ink-soft);
+      }
+      .chip.subject { background: var(--blue-soft); color: var(--blue); }
+      .chip.due-overdue { background: var(--red-soft); color: var(--red); }
+      .chip.due-today { background: var(--amber-soft); color: var(--amber); }
+      .chip.pri-high { background: var(--red-soft); color: var(--red); }
+      .chip.pri-med { background: var(--amber-soft); color: var(--amber); }
+      a.res-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: .82rem; font-weight: 700; text-decoration: none;
+        border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+        color: var(--accent-strong); background: var(--surface);
+      }
+      a.res-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+      .res-link .arr { font-size: .75rem; }
+      button.res-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: .82rem; font-weight: 700;
+        border: 1px dashed var(--amber); border-radius: 999px; padding: 6px 12px;
+        color: var(--amber); background: var(--amber-soft);
+      }
+      .quick-links button.res-link { padding: 9px 15px; font-size: .88rem; min-height: 40px; }
+
+      .empty-note { color: var(--ink-faint); font-weight: 600; font-size: .93rem; padding: 6px 2px 2px; }
+
+      /* ---------- Quick resources ---------- */
+      .quick-links { display: flex; flex-wrap: wrap; gap: 9px; }
+      .quick-links a.res-link { padding: 9px 15px; font-size: .88rem; min-height: 40px; }
+
+      /* ---------- Ongoing programs ---------- */
+      .prog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+      .prog-card { margin-bottom: 0; display: flex; flex-direction: column; }
+      .prog-head { display: flex; gap: 10px; align-items: flex-start; }
+      .prog-name { font-weight: 800; font-size: 1.08rem; line-height: 1.3; }
+      .prog-sub { color: var(--ink-soft); font-size: .86rem; font-weight: 600; margin-top: 2px; }
+      .prog-day {
+        margin-left: auto; flex: none; text-align: right;
+        font-weight: 800; color: var(--accent-strong); font-size: 1.05rem; line-height: 1.2;
+      }
+      .prog-day small { display: block; color: var(--ink-faint); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+      .bar { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 13px 0 6px; }
+      .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
+      .bar-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--ink-soft); font-weight: 600; }
+      .prog-note { font-size: .92rem; color: var(--ink-soft); margin: 10px 0 0; }
+      .log-list { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+      .log-list li { font-size: .88rem; }
+      .log-list .log-date { font-weight: 800; color: var(--ink); margin-right: 7px; }
+      .log-list .log-text { color: var(--ink-soft); }
+      .log-form { display: flex; gap: 8px; margin-top: 12px; }
+      .log-form input { flex: 1; min-width: 0; }
+      .tick-btn {
+        border: 1px solid var(--accent); background: var(--accent); color: #fff;
+        font-weight: 800; font-size: .85rem; border-radius: 10px; padding: 8px 14px; min-height: 40px; margin-top: 12px; align-self: flex-start;
+      }
+      @media (prefers-color-scheme: dark) { .tick-btn { color: #0d1512; } }
+
+      /* ---------- Forms ---------- */
+      .add-form {
+        background: var(--surface); border: 1px dashed var(--accent); border-radius: var(--radius);
+        padding: 16px 18px; margin-bottom: 14px; display: none;
+      }
+      .add-form.open { display: block; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+      .form-grid .wide { grid-column: 1 / -1; }
+      label.field { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+      label.field input, label.field select, label.field textarea {
+        display: block; width: 100%; margin-top: 4px;
+        font: inherit; font-size: .95rem; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px;
+      }
+      textarea { resize: vertical; }
+      .form-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      .save-btn {
+        border: 1px solid var(--accent); background: var(--accent); color: #fff;
+        font-weight: 800; border-radius: 10px; padding: 9px 18px; min-height: 42px;
+      }
+      @media (prefers-color-scheme: dark) { .save-btn { color: #0d1512; } }
+      .cancel-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        font-weight: 700; border-radius: 10px; padding: 9px 16px; min-height: 42px;
+      }
+      input[type="text"], input[type="url"], input[type="date"], input[type="time"], select {
+        font: inherit; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px;
+      }
+
+      /* ---------- Week planner: original layout — seven day columns side by side, blocks stacked down each column ---------- */
+      .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: start; }
+      @media (max-width: 1080px) { .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (max-width: 720px) { .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 360px) { .week-grid { grid-template-columns: 1fr; } }
+      .day-col {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 12px 10px; box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      }
+      .day-col.is-today { border-color: var(--accent); border-width: 2px; padding: 11px 9px; }
+      .day-col.selected-day { border-color: var(--accent); border-width: 2px; padding: 11px 9px; }
+      .day-col .day-head { cursor: pointer; }
+      .day-add-btn { width: 100%; margin-top: 8px; padding: 7px 6px; border: 1px dashed var(--border); border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+      .day-add-btn:hover { border-color: var(--accent); color: var(--text); }
+      .day-head { min-width: 0; padding: 0 2px; }
+      .day-name { font-weight: 800; font-size: .92rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .day-name .today-badge {
+        font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+        background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 7px;
+      }
+      @media (prefers-color-scheme: dark) { .day-name .today-badge { color: #0d1512; } }
+      .day-total { font-size: .72rem; color: var(--ink-faint); font-weight: 700; margin-top: 1px; }
+      .day-blocks { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+      .block {
+        position: relative;
+        background: var(--surface-2); border-radius: 10px; padding: 8px 28px 8px 10px;
+      }
+      .block .b-time { display: block; font-size: .72rem; font-weight: 800; color: var(--accent-strong); letter-spacing: .02em; line-height: 1.35; }
+      .block .b-label { display: block; font-size: .88rem; font-weight: 700; line-height: 1.35; margin-top: 2px; overflow-wrap: break-word; }
+      .block .b-dur { display: block; font-size: .74rem; color: var(--ink-soft); font-weight: 600; margin-top: 1px; }
+      .block .b-del {
+        position: absolute; top: 4px; right: 4px;
+        width: 26px; height: 26px; min-height: 26px;
+        border: none; background: transparent; color: var(--ink-faint); border-radius: 7px; font-size: .9rem; padding: 0;
+      }
+      .block .b-del:hover { color: var(--red); background: var(--red-soft); }
+      .day-empty { font-size: .82rem; color: var(--ink-faint); font-weight: 600; padding: 6px 2px; }
+
+      /* ---------- Productive hours graph (whole month, line chart) ---------- */
+      .prod-chart-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px 14px 10px;
+      }
+      .prod-chart-card svg { display: block; width: 100%; height: auto; }
+      .p-grid { stroke: var(--line); stroke-width: 1; }
+      .p-base { stroke: var(--ink-faint); stroke-width: 1.5; }
+      .p-line { fill: none; stroke: #e4573d; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+      .p-point { fill: #e4573d; stroke: var(--surface); stroke-width: 1.5; }
+      .p-point-hit { fill: transparent; cursor: grab; touch-action: none; }
+      .p-point-hit:active { cursor: grabbing; }
+      .p-ring { fill: none; stroke: var(--blue); stroke-width: 2; }
+      .p-selring { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+      .p-axis { fill: var(--ink-soft); font-size: 12.5px; font-weight: 600; }
+      .p-axis-day { fill: var(--ink-soft); font-size: 10.5px; font-weight: 600; }
+      .p-axis-title { fill: var(--ink-faint); font-size: 12px; font-weight: 800; letter-spacing: .05em; }
+      .p-val { fill: var(--ink); font-size: 13px; font-weight: 800; }
+      .p-today { fill: var(--blue); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; }
+      .prod-summary { margin: 10px 4px 2px; font-size: .92rem; font-weight: 700; color: var(--ink-soft); }
+      .prod-summary b { color: var(--ink); }
+      .prod-month-nav { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+      .prod-month-label { font-weight: 800; font-size: 1rem; min-width: 148px; text-align: center; }
+      .prod-nav-btn {
+        width: 38px; height: 38px; min-height: 38px; padding: 0;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; font-size: 1.25rem; font-weight: 800; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .prod-nav-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .prod-editor {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 12px 14px; margin-top: 14px;
+      }
+      .prod-editor-head { display: flex; align-items: center; gap: 10px; }
+      .prod-editor .pe-label { font-weight: 800; font-size: .92rem; }
+      .prod-editor-body { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .prod-editor.collapsed .prod-editor-body { display: none; }
+      .prod-toggle {
+        margin-left: auto; flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
+        border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .prod-toggle:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .prod-toggle svg { flex: none; transition: transform .18s ease; }
+      .prod-editor:not(.collapsed) .prod-toggle svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .prod-toggle svg { transition: none; } }
+      /* ---------- Day picker: compact custom selector for "Adjust a day".
+         Replaces the native Day 1–30 <select>, whose option list opened as a
+         tall OS dropdown over the graph. The button matches the stepper
+         controls; the popover is a small grid of day numbers. ---------- */
+      .day-picker { position: relative; }
+      .day-picker-btn {
+        display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+        min-width: 118px; min-height: 42px; padding: 8px 12px;
+        font-weight: 800; font-size: .95rem; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
+      }
+      .day-picker-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .day-picker-btn svg { flex: none; color: var(--ink-faint); transition: transform .18s ease; }
+      .day-picker-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .day-picker-pop {
+        position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 60;
+        width: min(272px, 82vw); padding: 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: 0 18px 40px -14px rgba(15, 25, 20, .35), 0 2px 8px rgba(15, 25, 20, .08);
+      }
+      .day-picker-pop[hidden] { display: none; }
+      .day-picker-head {
+        font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+        color: var(--ink-faint); padding: 2px 2px 8px;
+      }
+      .day-picker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+      .day-cell {
+        position: relative; height: 34px; min-height: 34px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid transparent; background: transparent; color: var(--ink);
+        border-radius: 8px; font-weight: 700; font-size: .86rem; line-height: 1;
+      }
+      .day-cell:hover { background: var(--surface-2); border-color: var(--line); }
+      .day-cell.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .day-cell.selected { color: #0d1512; } }
+      .day-cell.is-today::after {
+        content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+        width: 4px; height: 4px; border-radius: 50%; background: var(--blue);
+      }
+      .day-cell.selected.is-today::after { background: currentColor; }
+      @media (prefers-reduced-motion: reduce) { .day-picker-btn svg { transition: none; } }
+      .prod-stepper { display: flex; align-items: center; gap: 6px; }
+      .step-btn {
+        flex: none; width: 40px; height: 42px; min-height: 42px; padding: 0;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 9px; font-weight: 800; font-size: 1.1rem; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .step-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .prod-input {
+        width: 84px; text-align: center; font-weight: 800; font-size: 1rem;
+        color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+        border-radius: 9px; padding: 8px 4px; min-height: 42px;
+      }
+      .prod-unit { font-size: .8rem; color: var(--ink-faint); font-weight: 700; }
+
+      footer { color: var(--ink-faint); font-size: .85rem; font-weight: 600; text-align: center; padding-top: 8px; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .bar > i { transition: none; }
+      }
+    </style>
+
+    <style id="glass-look">
+      /* Glass look (Apple-style): frosted cards over a soft glow. Works in light + dark. */
+      :root {
+        --glass-bg: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.26));
+        --glass-bg-2: linear-gradient(135deg, rgba(255,255,255,.48), rgba(255,255,255,.20));
+        --glass-border: rgba(255,255,255,.65);
+        --glass-hi: rgba(255,255,255,.75);
+        --glass-shadow: 0 10px 32px rgba(20,35,28,.12), 0 2px 8px rgba(20,35,28,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --glass-bg: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.045));
+          --glass-bg-2: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.035));
+          --glass-border: rgba(255,255,255,.17);
+          --glass-hi: rgba(255,255,255,.16);
+          --glass-shadow: 0 12px 32px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.30);
+        }
+      }
+      body {
+        background:
+          radial-gradient(720px 430px at 10% -4%, rgba(76,192,132,.30), transparent 62%),
+          radial-gradient(660px 430px at 90% 6%, rgba(122,181,221,.24), transparent 62%),
+          radial-gradient(600px 500px at 50% 112%, rgba(76,192,132,.18), transparent 62%),
+          var(--bg);
+        background-attachment: fixed;
+      }
+      .card, .stat, .day-col, .prod-chart-card, .vision-item, .add-form {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
+      }
+      .add-form { border: 1px dashed var(--accent); }
+      .block {
+        background: var(--glass-bg-2);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        backdrop-filter: blur(14px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow: inset 0 1px 0 var(--glass-hi);
+      }
+      .day-col.is-today, .day-col.selected-day { border-color: var(--accent); }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .card, .stat, .day-col, .prod-chart-card, .vision-item, .add-form { background: var(--surface); }
+        .block { background: var(--surface-2); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="topbar">
+        <div>
+          <div class="date-line" id="dateLine">—</div>
+          <h1>My Organizer</h1>
+        </div>
+        <div class="stats" id="stats"></div>
+        <button type="button" class="nc-trigger" id="ncOpenBtn" aria-haspopup="dialog" aria-controls="ncPanel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Alerts</span>
+          <span class="nc-badge" id="ncBadge" hidden>0</span>
+        </button>
+      </header>
+
+      <div class="quickbar collapsed" id="quickBar">
+        <div class="quickbar-head">
+          <span class="qb-title">Quick resources</span>
+          <span class="qb-count" id="quickCount"></span>
+          <button type="button" class="qb-toggle" id="quickToggle" aria-expanded="false">Open</button>
+        </div>
+        <div class="quick-body" id="quickBody">
+        <div class="quick-subrow">
+          <span class="qb-sub">Jump straight back to your portals and references.</span>
+          <button class="add-btn simple-btn" data-toggle="form-link" type="button">+ Add link</button>
+        </div>
+        <form class="add-form" id="form-link">
+          <div class="form-grid">
+            <label class="field">Name
+              <input type="text" name="name" id="linkNameInput" required placeholder="Name" />
+            </label>
+            <label class="field res-conditional" id="linkUrlWrap">Link
+              <input type="url" name="url" id="linkUrlInput" placeholder="https://…" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="save-btn">Add link</button>
+            <button type="button" class="cancel-btn" data-toggle="form-link">Cancel</button>
+          </div>
+        </form>
+        <div class="quick-links" id="quickLinks"></div>
+        </div>
+      </div>
+
+      <nav class="secnav" aria-label="Filter sections">
+        <button type="button" data-filter="all" class="active">All</button>
+        <button type="button" data-filter="homework">Homework</button>
+        <button type="button" data-filter="pending">Pending work</button>
+        <button type="button" data-filter="ongoing">Ongoing</button>
+      </nav>
+
+      <section id="homework" data-section="homework">
+          <div class="sec-head">
+            <h2>1. Today&rsquo;s task</h2>
+            <button class="add-btn simple-btn" data-toggle="form-homework">+ Add homework</button>
+          </div>
+          <form class="add-form" id="form-homework">
+            <div class="form-grid">
+              <label class="field wide">What&rsquo;s the homework?
+                <input type="text" name="title" required placeholder="Homework" />
+              </label>
+              <div class="field wide">
+                <span style="font-size:.8rem;font-weight:700;color:var(--ink-soft)">Subject — tap one or type your own</span>
+                <div class="subject-chips" id="subjectChips">
+                  <button type="button" class="subject-chip" data-subject="Python">Python</button>
+                  <button type="button" class="subject-chip" data-subject="Java">Java</button>
+                  <button type="button" class="subject-chip" data-subject="OGT">OGT</button>
+                  <button type="button" class="subject-chip" data-subject="English">English</button>
+                </div>
+              </div>
+              <label class="field">Subject
+                <input type="text" name="subject" id="hwSubjectInput" placeholder="Subject" />
+              </label>
+              <label class="field">Resource name (optional)
+                <input type="text" name="resName" id="hwResNameInput" placeholder="Resource name" />
+              </label>
+              <label class="field res-conditional" id="hwResUrlWrap">Resource link
+                <input type="url" name="resUrl" id="hwResUrlInput" placeholder="https://…" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="save-btn">Add homework</button>
+              <button type="button" class="cancel-btn" data-toggle="form-homework">Cancel</button>
+            </div>
+          </form>
+          <div id="homeworkList" class="two-grid"></div>
+        </section>
+
+        <section id="pending" data-section="pending">
+          <div class="sec-head">
+            <h2>2. Pending work</h2>
+            <button class="add-btn simple-btn" data-toggle="form-pending">+ Add task</button>
+          </div>
+          <form class="add-form" id="form-pending">
+            <div class="form-grid">
+              <label class="field wide">Task
+                <input type="text" name="title" required placeholder="Task" />
+              </label>
+              <label class="field">Due date
+                <input type="date" name="due" />
+              </label>
+              <label class="field">Priority
+                <select name="priority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </label>
+              <label class="field wide">Note (optional)
+                <input type="text" name="note" placeholder="Anything to remember about it" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="save-btn">Add task</button>
+              <button type="button" class="cancel-btn" data-toggle="form-pending">Cancel</button>
+            </div>
+          </form>
+          <div id="pendingList" class="two-grid"></div>
+        </section>
+
+      <section id="ongoing" data-section="ongoing">
+        <div class="sec-head">
+          <h2>Ongoing programs</h2>
+          <button class="add-btn simple-btn" data-toggle="form-program">+ Add program</button>
+        </div>
+        <form class="add-form" id="form-program">
+          <div class="form-grid">
+            <label class="field wide">Program name
+              <input type="text" name="name" required placeholder="Program name" />
+            </label>
+            <label class="field">Total days
+              <input type="text" name="totalDays" inputmode="numeric" placeholder="e.g. 30" />
+            </label>
+            <label class="field">Daily commitment
+              <input type="text" name="daily" placeholder="e.g. 45 min a day" />
+            </label>
+            <label class="field wide">What is it about? (optional)
+              <input type="text" name="note" placeholder="Goal, platform, where you left off…" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="save-btn">Start program (today = day 1)</button>
+            <button type="button" class="cancel-btn" data-toggle="form-program">Cancel</button>
+          </div>
+        </form>
+        <div class="prog-grid" id="programList"></div>
+      </section>
+
+      <section id="vision" data-section="vision">
+        <div class="sec-head">
+          <h2>Builder</h2>
+          <button class="add-btn simple-btn" data-toggle="form-vision" type="button">+ Add vision</button>
+        </div>
+        <form class="add-form" id="form-vision">
+          <div class="form-grid">
+            <label class="field wide">Your vision — just write it your way
+              <input type="text" name="text" required placeholder="Your vision" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="save-btn">Add vision</button>
+            <button type="button" class="cancel-btn" data-toggle="form-vision">Cancel</button>
+          </div>
+        </form>
+        <div class="vision-list" id="visionList"></div>
+      </section>
+
+      <section id="schedule" data-section="schedule">
+        <div class="sec-head">
+          <h2>Week planner</h2>
+          <button class="add-btn simple-btn" data-toggle="form-block">+ Add block</button>
+          <button type="button" class="clear-planner-btn" id="clearPlanner">Clear planner</button>
+        </div>
+        <form class="add-form" id="form-block">
+          <div class="form-grid">
+            <label class="field">Day
+              <select name="day" id="blockDay"></select>
+            </label>
+            <label class="field">Starts at (optional)
+              <input type="time" name="start" />
+            </label>
+            <label class="field wide">Activity
+              <input type="text" name="label" required placeholder="Activity" />
+            </label>
+            <label class="field">Time you&rsquo;ll give it (optional)
+              <select name="dur">
+                <option value="" selected>No set time</option>
+                <option value="0.5">30 min</option>
+                <option value="0.75">45 min</option>
+                <option value="1">1 hour</option>
+                <option value="1.5">1.5 hours</option>
+                <option value="2">2 hours</option>
+                <option value="3">3 hours</option>
+                <option value="4">4 hours</option>
+                <option value="8">8 hours</option>
+              </select>
+            </label>
+          </div>
+          <label class="apply-check">
+            <input type="checkbox" name="applyAll" />
+            <span>Apply to all days</span>
+          </label>
+          <label class="apply-check">
+            <input type="checkbox" name="autoHw" />
+            <span>Also add to Today&rsquo;s task on that day</span>
+          </label>
+          <label class="apply-check">
+            <input type="checkbox" name="oneTime" />
+            <span>One-time only - add to Today&rsquo;s task just once, not every week</span>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="save-btn">Add to planner</button>
+            <button type="button" class="cancel-btn" data-toggle="form-block">Cancel</button>
+          </div>
+        </form>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+
+      <section id="productivity" data-section="productivity">
+        <div class="sec-head">
+          <h2>Productive hours</h2>
+          <div class="prod-month-nav">
+            <button type="button" class="prod-nav-btn" id="prodPrev" aria-label="Previous month">‹</button>
+            <span class="prod-month-label" id="prodMonthLabel"></span>
+            <button type="button" class="prod-nav-btn" id="prodNext" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="prod-chart-card">
+          <div id="prodChart"></div>
+          <p class="prod-summary" id="prodSummary"></p>
+        </div>
+        <div class="prod-editor collapsed" id="prodEditor"></div>
+      </section>
+
+      <footer></footer>
+    </div>
+
+    <div class="nc-scrim" id="ncScrim" hidden></div>
+    <aside class="nc-panel" id="ncPanel" role="dialog" aria-modal="false" aria-label="Notification Centre" aria-hidden="true">
+      <div class="nc-head">
+        <h2 class="nc-title">Notification Centre</h2>
+        <button type="button" class="nc-close" id="ncCloseBtn" aria-label="Close Notification Centre">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="nc-sub" id="alertsCount"></div>
+      <div class="alerts" id="alerts" aria-live="polite"></div>
+    </aside>
+
+    <script>
+      "use strict";
+      /* ---------- helpers ---------- */
+      const DAY = 86400000;
+      const startOfDay = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+      /* Personal day, synced to India (Asia/Kolkata): a new day starts at 5:00 AM IST
+         and runs until 4:59 AM the next morning. Before 5 AM IST it is still the previous day. */
+      function istNow() { return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })); }
+      function personalTodayDate() {
+        const n = istNow();
+        if (n.getHours() < 5) n.setDate(n.getDate() - 1);
+        n.setHours(0, 0, 0, 0);
+        return n;
+      }
+      function dayKey(d) {
+        const x = new Date(d);
+        return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+      }
+      function isoDate(d) { return dayKey(d); }
+      const today = personalTodayDate();
+      let currentDayKey = dayKey(today);
+      const dateAt = offset => new Date(today.getTime() + offset * DAY);
+      const fmtDate = d => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      const fmtFull = d => new Date(d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const diffDays = d => Math.round((startOfDay(d) - today) / DAY);
+      function dueText(d) {
+        const n = diffDays(d);
+        if (n < 0) return { label: "Overdue by " + Math.abs(n) + (Math.abs(n) === 1 ? " day" : " days"), cls: "due-overdue" };
+        if (n === 0) return { label: "Due today", cls: "due-today" };
+        if (n === 1) return { label: "Due tomorrow", cls: "" };
+        return { label: "Due " + fmtDate(d), cls: "" };
+      }
+      function fmtTime(t) {
+        if (!t) return "";
+        const [h, m] = t.split(":").map(Number);
+        const d = new Date(); d.setHours(h, m || 0);
+        return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+      }
+      function endTime(t, durH) {
+        if (!t) return "";
+        const [h, m] = t.split(":").map(Number);
+        const mins = h * 60 + (m || 0) + Math.round(durH * 60);
+        const d = new Date(); d.setHours(Math.floor(mins / 60) % 24, mins % 60);
+        return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+      }
+      function durText(h) {
+        if (!h) return "";
+        if (h < 1) return Math.round(h * 60) + " min";
+        const v = String(Math.round(h * 100) / 100);
+        return v + (h === 1 ? " hr" : " hrs");
+      }
+
+      /* ---------- data — starts empty, filled in by the user ---------- */
+      let uid = 100;
+      const nid = () => ++uid;
+
+      const state = {
+        homework: [],
+        pending: [],
+        programs: [],
+        /* Week planner: blocks are keyed by weekday name only — there is no week
+           number or date attached, so the planner NEVER resets on its own, not
+           after a week, not ever. The same blocks carry over week after week and
+           change only when he adds/removes a block or taps Clear planner himself. */
+        schedule: {
+          "Monday": [],
+          "Tuesday": [],
+          "Wednesday": [],
+          "Thursday": [],
+          "Friday": [],
+          "Saturday": [],
+          "Sunday": []
+        },
+        links: [],
+        visions: [],
+        /* Auto-added planner tasks the user deleted, keyed "blockId|YYYY-MM-DD" —
+           so deleting one today doesn't make it pop back until next week. */
+        autoHwDismissed: {},
+        /* One-time planner blocks that already fired once, keyed by block id -
+           so a "One-time only" block never auto-adds again next week. */
+        autoHwUsed: {},
+        /* Productive hours for the whole month — one value per date of the month,
+           keyed by "YYYY-MM". Starts at zero; he adjusts each day's point himself. */
+        productiveByMonth: {}
+      };
+
+      /* ---------- saving on this Mac: localStorage ----------
+         Basic version, Mac-only by choice. Every change is saved to this
+         browser's localStorage and loaded back on refresh / reopen, so
+         work survives a reload. It does NOT sync to a phone or another
+         computer — that would need a server backend. */
+      const LS_KEY = "myOrganizerV1";
+      function saveState() {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== "object") return;
+          if (Array.isArray(saved.homework)) state.homework = saved.homework;
+          if (Array.isArray(saved.pending)) state.pending = saved.pending;
+          /* Dates come back from localStorage as strings — turn them back
+             into Dates, or .toISOString() / sorting on them crashes the render. */
+          state.homework.forEach(h => { if (h.due) h.due = new Date(h.due); });
+          if (saved.autoHwDismissed && typeof saved.autoHwDismissed === "object") state.autoHwDismissed = saved.autoHwDismissed;
+          if (saved.autoHwUsed && typeof saved.autoHwUsed === "object") state.autoHwUsed = saved.autoHwUsed;
+          state.pending.forEach(x => { if (x.due) x.due = new Date(x.due); });
+          if (Array.isArray(saved.programs)) state.programs = saved.programs;
+          if (Array.isArray(saved.links)) state.links = saved.links;
+          if (Array.isArray(saved.visions)) state.visions = saved.visions;
+          if (saved.schedule && typeof saved.schedule === "object") {
+            for (const d of Object.keys(state.schedule)) {
+              if (Array.isArray(saved.schedule[d])) state.schedule[d] = saved.schedule[d];
+            }
+          }
+          if (saved.productiveByMonth && typeof saved.productiveByMonth === "object") {
+            state.productiveByMonth = saved.productiveByMonth;
+          }
+          /* Keep new item ids unique after a reload. */
+          let maxId = 100;
+          const collect = (arr) => { (arr || []).forEach(x => { if (x && typeof x.id === "number") maxId = Math.max(maxId, x.id); }); };
+          collect(state.homework); collect(state.pending); collect(state.programs);
+          collect(state.links); collect(state.visions);
+          Object.values(state.schedule).forEach(collect);
+          uid = Math.max(uid, maxId);
+        } catch (e) {}
+      }
+      loadState();
+      const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      const todayName = today.toLocaleDateString("en-US", { weekday: "long" });
+      /* Week planner selection: today is selected by default. Tapping any
+         day column selects that day instead; the top + Add block button
+         then adds to the selected day. No per-day Add buttons. */
+      let selectedPlannerDay = todayName;
+      /* Done tasks are cleared automatically once a new personal day starts (5 AM IST):
+         anything marked done on an earlier personal day is removed. */
+      function purgeOldDone() {
+        const key = dayKey(personalTodayDate());
+        /* Rollover: undone homework from an earlier personal day moves to
+           Pending automatically when the new day starts at 5 AM IST.
+           Done homework is removed instead, never moved. A homework item
+           keeps its title and original due date (so it shows as Overdue in
+           Pending), with its subject kept as the note. */
+        const stillToday = [];
+        state.homework.forEach(h => {
+          if (h.done && h.doneOn && h.doneOn < key) return; /* done: drop it */
+          const dueKey = h.due ? dayKey(h.due) : key;
+          if (!h.done && dueKey < key) {
+            const resNames = (h.resources || []).map(r => r.name).filter(Boolean).join(", ");
+            state.pending.push({
+              id: h.id,
+              title: h.title,
+              priority: "Medium",
+              note: [h.subject, resNames].filter(Boolean).join(" · "),
+              due: h.due instanceof Date ? h.due : new Date(h.due),
+              done: false,
+              doneOn: null
+            });
+            return;
+          }
+          stillToday.push(h);
+        });
+        state.homework = stillToday;
+        state.pending = state.pending.filter(p => !(p.done && p.doneOn && p.doneOn < key));
+      }
+
+      /* ---------- rendering ---------- */
+      const $ = id => document.getElementById(id);
+
+      function renderStats() {
+        const openHw = state.homework.filter(h => !h.done);
+        const openPend = state.pending.filter(p => !p.done);
+        const dueToday = openHw.concat(openPend).filter(x => diffDays(x.due) === 0).length;
+        const weekHrs = DAYS.reduce((s, d) => s + state.schedule[d].reduce((a, b) => a + (b.dur || 0), 0), 0);
+        $("stats").innerHTML =
+          stat(openPend.length + openHw.length, "things pending") +
+          stat(dueToday, "due today") +
+          stat(state.programs.length, "programs running") +
+          stat(weekHrs ? durText(weekHrs) : "0 hrs", "planned this week");
+        function stat(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; }
+      }
+
+      const dismissedAlerts = new Set();
+      function setNcBadge(n) {
+        const badge = $("ncBadge");
+        if (!badge) return;
+        badge.textContent = n;
+        badge.hidden = !(n > 0);
+      }
+      let currentFilter = "all";
+      let appliedToAllWeeks = false;
+      function alertKey(a){ return a.kind + "|" + a.title + "|" + new Date(a.due).toISOString(); }
+      function renderAlerts() {
+        const items = [];
+        state.pending.filter(p => !p.done).forEach(p => items.push({ title: p.title, due: p.due, kind: "Pending", note: p.note || "" }));
+        const alerts = items
+          .map(x => ({ ...x, n: diffDays(x.due) }))
+          .filter(x => x.n <= 1)
+          .filter(x => !dismissedAlerts.has(alertKey(x)))
+          .sort((a, b) => a.n - b.n)
+          .slice(0, 4);
+        const countEl = $("alertsCount");
+        if (countEl) countEl.textContent = alerts.length ? alerts.length + (alerts.length === 1 ? " alert" : " alerts") : "All clear";
+        setNcBadge(alerts.length);
+        if (!alerts.length) {
+          if (dismissedAlerts.size && items.filter(x=>diffDays(x.due)<=1).length) {
+            $("alerts").innerHTML = '';
+            return;
+          }
+          $("alerts").innerHTML = '<div class="alerts-empty">Nothing overdue and nothing due in the next day. You&rsquo;re clear.</div>';
+          return;
+        }
+        const BELL = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+        $("alerts").innerHTML = alerts.map(a => {
+          const cls = a.n < 0 ? "overdue" : a.n === 0 ? "today" : "soon";
+          const when = a.n < 0 ? "Overdue · " + fmtDate(a.due) : a.n === 0 ? "Due today" : "Due tomorrow";
+          const key = esc(alertKey(a));
+          return '<div class="alert ' + cls + '">' +
+            '<span class="alert-icon" aria-hidden="true">' + BELL + '</span>' +
+            '<div class="alert-main"><div class="alert-top">' +
+              '<span class="alert-title">Pending work</span>' +
+              '<span class="alert-time">' + esc(when) + '</span>' +
+              '<button type="button" class="dismiss-btn" data-dismiss-alert="' + key + '" aria-label="Dismiss this notification">✕</button>' +
+            '</div>' +
+            '<div class="alert-text">' + esc(a.title) + '</div>' +
+            (a.note ? '<div class="alert-note">' + esc(a.note) + '</div>' : "") +
+            '</div></div>';
+        }).join("");
+      }
+      function applyFilter(name){
+        currentFilter = name;
+        document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active", b.dataset.filter===name));
+        document.querySelectorAll("[data-section]").forEach(sec=>{
+          const show = name==="all" || sec.dataset.section===name;
+          sec.classList.toggle("is-hidden", !show);
+        });
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      function renderHomework() {
+        const list = state.homework.slice().sort((a, b) => (a.done - b.done) || (new Date(a.due) - new Date(b.due)));
+        $("homeworkList").innerHTML = list.length ? list.map(h => {
+          const sub = h.subject ? h.subject : "Today\u2019s task";
+          const res = h.resources.map(r => r.url
+            ? '<a class="res-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + ' <span class="arr">↗</span></a>'
+            : '<button type="button" class="res-link" data-set-link="' + esc(r.name) + '">' + esc(r.name) + ' — add your link</button>').join("");
+          return '<article class="card prog-card' + (h.done ? " done" : "") + '">' +
+            '<div class="prog-head"><div><div class="prog-name">' + esc(h.title) + '</div>' +
+            '<div class="prog-sub">' + esc(sub) + '</div></div>' +
+            '<div class="task-actions">' +
+              '<button class="icon-btn" data-del-hw="' + h.id + '" aria-label="Remove homework">✕</button>' +
+            '</div></div>' +
+            (res ? '<div class="chip-row">' + res + '</div>' : "") +
+            (h.done ? "" : '<div class="task-foot"><button class="tick-btn" data-done-hw="' + h.id + '">✓ Mark done</button></div>') +
+          '</article>';
+        }).join("") : '<p class="empty-note">No homework right now. Add the day&rsquo;s work above.</p>';
+      }
+
+      function renderPending() {
+        const list = state.pending.slice().sort((a, b) => (a.done - b.done) || (new Date(a.due) - new Date(b.due)));
+        $("pendingList").innerHTML = list.length ? list.map(p => {
+          const d = dueText(p.due);
+          const sub = p.priority + " priority · " + d.label;
+          return '<article class="card prog-card' + (p.done ? " done" : "") + '">' +
+            '<div class="prog-head"><div><div class="prog-name">' + esc(p.title) + '</div>' +
+            '<div class="prog-sub">' + esc(sub) + '</div></div>' +
+            '<div class="task-actions">' +
+              '<button class="icon-btn" data-del-pend="' + p.id + '" aria-label="Remove task">✕</button>' +
+            '</div></div>' +
+            (p.note ? '<p class="prog-note">' + esc(p.note) + '</p>' : "") +
+            (p.done ? "" : '<div class="task-foot"><button class="tick-btn" data-done-pend="' + p.id + '">✓ Mark done</button></div>') +
+          '</article>';
+        }).join("") : '<p class="empty-note">Nothing pending. Clear desk.</p>';
+      }
+
+      function renderPrograms() {
+        $("programList").innerHTML = state.programs.length ? state.programs.map(p => {
+          const elapsed = Math.min(p.totalDays, Math.max(1, Math.round((today - dateAt(p.startedOffset)) / DAY) + 1));
+          const dayNum = Math.max(elapsed, p.daysDone + 1 > p.totalDays ? p.totalDays : elapsed);
+          const shownDay = Math.min(p.totalDays, Math.max(dayNum, 1));
+          const pct = Math.min(100, Math.round((p.daysDone / p.totalDays) * 100));
+          const endD = dateAt(p.startedOffset + p.totalDays - 1);
+          const left = Math.max(0, p.totalDays - p.daysDone);
+          const logs = p.logs.slice(-3).reverse().map(l =>
+            '<li><span class="log-date">' + esc(fmtDate(dateAt(l.offset))) + '</span><span class="log-text">' + esc(l.text) + '</span></li>').join("");
+          return '<article class="card prog-card">' +
+            '<div class="prog-head"><div><div class="prog-name">' + esc(p.name) + '</div>' +
+            '<div class="prog-sub">' + esc(p.daily || "") + (p.daily ? " · " : "") + 'ends ' + esc(fmtDate(endD)) + '</div></div>' +
+            '<div class="prog-day"><small>Day</small>' + shownDay + ' / ' + p.totalDays + '</div>' +
+            '<button class="icon-btn" data-del-prog="' + p.id + '" aria-label="Remove program" title="Remove program">✕</button></div>' +
+            '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+            '<div class="bar-label"><span>' + p.daysDone + ' days done</span><span>' + left + ' to go · ' + pct + '%</span></div>' +
+            (p.note ? '<p class="prog-note">' + esc(p.note) + '</p>' : "") +
+            (logs ? '<ul class="log-list">' + logs + '</ul>' : "") +
+            '<form class="log-form" data-log-form="' + p.id + '">' +
+              '<input type="text" name="entry" placeholder="What did you do today?" aria-label="Today&rsquo;s log entry" />' +
+              '<button type="submit" class="done-btn">Log it</button>' +
+            '</form>' +
+            '<button class="tick-btn" data-tick="' + p.id + '">✓ Done for today</button>' +
+          '</article>';
+        }).join("") : '<p class="empty-note">No programs running. Add one above — a course, a challenge, anything long-term.</p>';
+      }
+
+      function renderVisions() {
+        const el = $("visionList");
+        if (!el) return;
+        el.innerHTML = state.visions.length ? state.visions.map(v =>
+          '<div class="vision-item"><span class="v-dot"></span><span>' + esc(v.text) + '</span>' +
+          '<button class="icon-btn" data-del-vision="' + v.id + '" aria-label="Remove vision">✕</button></div>'
+        ).join("") : '<p class="empty-note">Nothing here yet.</p>';
+      }
+
+      function renderSchedule() {
+        $("weekGrid").innerHTML = DAYS.map(d => {
+          const blocks = state.schedule[d].slice().sort((a, b) => {
+            if (!a.start && !b.start) return 0;
+            if (!a.start) return 1;
+            if (!b.start) return -1;
+            return a.start.localeCompare(b.start);
+          });
+          const total = blocks.reduce((s, b) => s + (b.dur || 0), 0);
+          const body = blocks.length ? blocks.map(b => {
+            const timeHtml = b.start ? '<span class="b-time">' + esc(fmtTime(b.start)) + (b.dur ? ' – ' + esc(endTime(b.start, b.dur)) : '') + '</span>' : '';
+            const durHtml = b.dur ? '<span class="b-dur">' + esc(durText(b.dur)) + '</span>' : '';
+            const autoHtml = b.autoHw ? '<span class="b-dur">in Today\u2019s task' + (b.oneTime ? ' (once)' : '') + '</span>' : '';
+            return '<div class="block">' + timeHtml +
+            '<span class="b-label">' + esc(b.label) + '</span>' + durHtml + autoHtml +
+            '<button class="b-del" data-del-block="' + d + ':' + b.id + '" aria-label="Remove block">✕</button></div>';
+          }).join("") : '<div class="day-empty">Nothing planned.</div>';
+          return '<div class="day-col' + (d === todayName ? " is-today" : "") + (d === selectedPlannerDay ? " selected-day" : "") + '" data-select-day="' + d + '">' +
+            '<div class="day-head"><div class="day-name">' + d + (d === todayName ? '<span class="today-badge">Today</span>' : "") + '</div>' +
+            '<div class="day-total">' + (total ? durText(total) + ' planned' : 'Free day') + '</div></div>' +
+            '<div class="day-blocks">' + body +
+            '</div>' +
+            '</div>';
+        }).join("");
+      }
+
+      /* ---------- Productive hours graph — whole month, line chart ----------
+         Y-axis: hours. X-axis: day of the month (1 … 28/29/30/31, whatever the
+         month has). Each day is a point on the line; drag a point up or down,
+         tap it and use the editor below, to set that day's hours. */
+      const fmtH = v => String(Math.round(v * 10) / 10);
+      let prodViewYear = today.getFullYear();
+      let prodViewMonth = today.getMonth();
+      let prodSelectedDay = today.getDate();
+      let prodAdjustOpen = false; /* "Adjust a day" starts collapsed/minimised on every load; opens only when its corner arrow is tapped */
+      let prodGeom = null; /* geometry of the currently drawn chart, for dragging */
+      function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+      function prodMonthKey(y, m) { return y + "-" + String(m + 1).padStart(2, "0"); }
+      function getMonthData(y, m) {
+        const key = prodMonthKey(y, m);
+        const n = daysInMonth(y, m);
+        let arr = state.productiveByMonth[key];
+        if (!arr || arr.length !== n) {
+          const next = new Array(n).fill(0);
+          if (arr) for (let k = 0; k < Math.min(n, arr.length); k++) next[k] = arr[k] || 0;
+          arr = next;
+          state.productiveByMonth[key] = arr;
+        }
+        return arr;
+      }
+      function setProdDay(dayNum, v) {
+        if (isNaN(v)) v = 0;
+        v = Math.min(8, Math.max(0, Math.round(v * 2) / 2));
+        const data = getMonthData(prodViewYear, prodViewMonth);
+        dayNum = Math.min(data.length, Math.max(1, dayNum));
+        data[dayNum - 1] = v;
+        prodSelectedDay = dayNum;
+        renderProductivity();
+        saveState();
+      }
+      function renderProductivity() {
+        const chartEl = $("prodChart"), edEl = $("prodEditor"), sumEl = $("prodSummary"), labelEl = $("prodMonthLabel");
+        if (!chartEl || !edEl) return;
+        const data = getMonthData(prodViewYear, prodViewMonth);
+        const dim = data.length;
+        prodSelectedDay = Math.min(dim, Math.max(1, prodSelectedDay));
+        if (labelEl) labelEl.textContent = new Date(prodViewYear, prodViewMonth, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+        const isCurrentMonth = prodViewYear === today.getFullYear() && prodViewMonth === today.getMonth();
+        const todayDay = isCurrentMonth ? today.getDate() : -1;
+        const maxV = Math.max.apply(null, data.concat([0]));
+        const yMax = 8;
+        const W = 920, H = 380, mL = 48, mR = 18, mT = 30, mB = 54;
+        const plotW = W - mL - mR, plotH = H - mT - mB;
+        const base = mT + plotH;
+        const xFor = i => dim === 1 ? mL + plotW / 2 : mL + (i / (dim - 1)) * plotW;
+        const yFor = v => base - (v / yMax) * plotH;
+        prodGeom = { W, H, mL, mR, mT, mB, plotW, plotH, base, yMax, dim };
+        let s = "";
+        for (let v = 0; v <= yMax; v += 2) {
+          const y = yFor(v);
+          s += '<line x1="' + mL + '" y1="' + y + '" x2="' + (W - mR) + '" y2="' + y + '" class="p-grid"/>';
+          s += '<text x="' + (mL - 8) + '" y="' + (y + 4) + '" class="p-axis" text-anchor="end">' + v + '</text>';
+        }
+        const midY = mT + plotH / 2;
+        s += '<text x="14" y="' + midY + '" class="p-axis-title" text-anchor="middle" transform="rotate(-90 14 ' + midY + ')">Hours</text>';
+        const pts = data.map((v, i) => xFor(i).toFixed(1) + "," + yFor(v).toFixed(1)).join(" ");
+        s += '<polyline class="p-line" id="prodLine" points="' + pts + '"/>';
+        data.forEach((v, i) => {
+          const cx = xFor(i), cy = yFor(v), dayNum = i + 1;
+          if (dayNum === todayDay) s += '<circle class="p-ring" data-ring="' + dayNum + '" cx="' + cx + '" cy="' + cy + '" r="10"/>';
+          if (dayNum === prodSelectedDay) s += '<circle class="p-selring" data-selring="' + dayNum + '" cx="' + cx + '" cy="' + cy + '" r="12.5"/>';
+          s += '<text x="' + cx + '" y="' + (base + 20) + '" class="p-axis-day" text-anchor="middle">' + dayNum + '</text>';
+          if (dayNum === todayDay) s += '<text x="' + cx + '" y="' + (base + 36) + '" class="p-today" text-anchor="middle">TODAY</text>';
+        });
+        data.forEach((v, i) => {
+          const cx = xFor(i), cy = yFor(v), dayNum = i + 1;
+          s += '<circle class="p-point" data-pt="' + dayNum + '" cx="' + cx + '" cy="' + cy + '" r="5.5"/>';
+          s += '<circle class="p-point-hit" data-prod-point="' + dayNum + '" cx="' + cx + '" cy="' + cy + '" r="15"><title>Day ' + dayNum + ': ' + fmtH(v) + ' hrs — drag to adjust</title></circle>';
+        });
+        const selV = data[prodSelectedDay - 1] || 0;
+        s += '<text id="prodSelVal" x="' + xFor(prodSelectedDay - 1) + '" y="' + (yFor(selV) - 18) + '" class="p-val" text-anchor="middle">' + fmtH(selV) + ' hrs</text>';
+        s += '<line x1="' + mL + '" y1="' + base + '" x2="' + (W - mR) + '" y2="' + base + '" class="p-base"/>';
+        s += '<text x="' + (mL + plotW / 2) + '" y="' + (H - 2) + '" class="p-axis-title" text-anchor="middle">Days</text>';
+        chartEl.innerHTML = '<svg id="prodSvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of productive hours for each day of the month">' + s + '</svg>';
+
+        const total = data.reduce((a, b) => a + b, 0);
+        if (sumEl) {
+          if (total > 0) {
+            const bestDay = data.indexOf(maxV) + 1;
+            sumEl.innerHTML = 'Total this month: <b>' + fmtH(total) + ' hrs</b> · Average: <b>' + fmtH(total / dim) + ' hrs a day</b> · Best day: <b>Day ' + bestDay + ' (' + fmtH(maxV) + ' hrs)</b>';
+          } else {
+            sumEl.textContent = "No hours marked yet — drag a point or set a day below.";
+          }
+        }
+        const monthName = new Date(prodViewYear, prodViewMonth, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+        let dayCells = "";
+        for (let d = 1; d <= dim; d++) {
+          dayCells += '<button type="button" role="option" aria-selected="' + (d === prodSelectedDay) + '" class="day-cell' + (d === prodSelectedDay ? " selected" : "") + (d === todayDay ? " is-today" : "") + '" data-prod-day="' + d + '" title="Day ' + d + ' — ' + fmtH(data[d - 1] || 0) + ' hrs">' + d + '</button>';
+        }
+        edEl.classList.toggle("collapsed", !prodAdjustOpen);
+        edEl.innerHTML =
+          '<div class="prod-editor-head">' +
+            '<span class="pe-label">Adjust a day</span>' +
+            '<button type="button" class="prod-toggle" id="prodAdjustToggle" aria-expanded="' + prodAdjustOpen + '" aria-controls="prodEditorBody" aria-label="' + (prodAdjustOpen ? "Collapse" : "Expand") + ' Adjust a day">' +
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+          '</div>' +
+          '<div class="prod-editor-body" id="prodEditorBody">' +
+          '<div class="day-picker">' +
+            '<button type="button" class="day-picker-btn" id="prodDayBtn" aria-haspopup="listbox" aria-expanded="false"><span>Day ' + prodSelectedDay + '</span>' +
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+            '<div class="day-picker-pop" id="prodDayPop" role="listbox" aria-label="Choose a day of the month" hidden>' +
+              '<div class="day-picker-head">' + esc(monthName) + '</div>' +
+              '<div class="day-picker-grid">' + dayCells + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="prod-stepper">' +
+            '<button type="button" class="step-btn" data-prod-dec aria-label="Fewer hours for the selected day">−</button>' +
+            '<input type="number" class="prod-input" data-prod-input min="0" max="8" step="0.5" value="' + fmtH(selV) + '" aria-label="Productive hours for the selected day" />' +
+            '<button type="button" class="step-btn" data-prod-inc aria-label="More hours for the selected day">+</button>' +
+          '</div><span class="prod-unit">hours</span></div>';
+      }
+      /* Dragging a point: pointer down on a point, move up/down, release.
+         The line and point move live; the full chart re-renders on release. */
+      let prodDrag = null;
+      document.addEventListener("pointerdown", e => {
+        const hit = e.target.closest ? e.target.closest("[data-prod-point]") : null;
+        if (!hit || !prodGeom) return;
+        const dayNum = parseInt(hit.dataset.prodPoint, 10);
+        prodSelectedDay = dayNum;
+        prodDrag = { day: dayNum };
+        e.preventDefault();
+      });
+      document.addEventListener("pointermove", e => {
+        if (!prodDrag || !prodGeom) return;
+        const svg = $("prodSvg");
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.height) return;
+        const svgY = (e.clientY - rect.top) * (prodGeom.H / rect.height);
+        let v = ((prodGeom.base - svgY) / prodGeom.plotH) * prodGeom.yMax;
+        v = Math.min(prodGeom.yMax, Math.max(0, Math.round(v * 2) / 2));
+        const data = getMonthData(prodViewYear, prodViewMonth);
+        data[prodDrag.day - 1] = v;
+        const xFor = i => prodGeom.dim === 1 ? prodGeom.mL + prodGeom.plotW / 2 : prodGeom.mL + (i / (prodGeom.dim - 1)) * prodGeom.plotW;
+        const yFor = val => prodGeom.base - (val / prodGeom.yMax) * prodGeom.plotH;
+        const line = $("prodLine");
+        if (line) line.setAttribute("points", data.map((val, i) => xFor(i).toFixed(1) + "," + yFor(val).toFixed(1)).join(" "));
+        svg.querySelectorAll("[data-pt],[data-prod-point],[data-ring],[data-selring]").forEach(el => {
+          const d = parseInt(el.getAttribute("data-pt") || el.getAttribute("data-prod-point") || el.getAttribute("data-ring") || el.getAttribute("data-selring"), 10);
+          if (d === prodDrag.day) el.setAttribute("cy", yFor(v));
+        });
+        const valEl = $("prodSelVal");
+        if (valEl) { valEl.setAttribute("x", xFor(prodDrag.day - 1)); valEl.setAttribute("y", yFor(v) - 18); valEl.textContent = fmtH(v) + " hrs"; }
+        const inp = document.querySelector("[data-prod-input]");
+        if (inp) inp.value = fmtH(v);
+      });
+      document.addEventListener("pointerup", () => {
+        if (!prodDrag) return;
+        prodDrag = null;
+        renderProductivity();
+      });
+
+      function renderLinks() {
+        const qc = $("quickCount");
+        if (qc) qc.textContent = state.links.length ? state.links.length + (state.links.length === 1 ? " link" : " links") : "";
+        $("quickLinks").innerHTML = state.links.length ? state.links.map(l => l.url
+          ? '<a class="res-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' <span class="arr">↗</span></a>'
+          : '<button type="button" class="res-link" data-set-link="' + esc(l.name) + '">' + esc(l.name) + ' — add your link</button>'
+        ).join("") : '<p class="empty-note">No links yet.</p>';
+      }
+
+      /* Planner -> Today's task: any block ticked "Also add to Today's task"
+         appears automatically in Today's task when its weekday comes round —
+         no manual adding. One entry per block per day; marking it done keeps it
+         done till 5 AM, deleting it keeps it away till next week.
+         One-time only: fires once, ever - after that day it never comes back.
+         Unticked = repetitive: it comes back every week until the block is removed. */
+      function syncPlannerHomework() {
+        const key = dayKey(personalTodayDate());
+        const wd = personalTodayDate().toLocaleDateString("en-US", { weekday: "long" });
+        (state.schedule[wd] || []).forEach(b => {
+          if (!b.autoHw) return;
+          if (b.oneTime && state.autoHwUsed && state.autoHwUsed[b.id]) return;
+          if (state.autoHwDismissed && state.autoHwDismissed[b.id + "|" + key]) return;
+          const exists = state.homework.some(h => h.sourceBlockId === b.id && h.due && dayKey(h.due) === key);
+          if (exists) return;
+          state.homework.push({ id: nid(), title: b.label, subject: "Planner", resources: [],
+            due: personalTodayDate(), done: false, doneOn: null, sourceBlockId: b.id });
+          if (b.oneTime) { if (!state.autoHwUsed) state.autoHwUsed = {}; state.autoHwUsed[b.id] = true; }
+        });
+      }
+      function renderAll() { purgeOldDone(); syncPlannerHomework(); saveState(); renderStats(); renderAlerts(); renderHomework(); renderPending(); renderPrograms(); renderVisions(); renderSchedule(); renderProductivity(); renderLinks(); }
+
+      /* ---------- interactions ---------- */
+      document.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const f = $(btn.getAttribute("data-toggle"));
+          f.classList.toggle("open");
+          if (f.classList.contains("open")) {
+            if (f.id === "form-block") { const sel = $("blockDay"); if (sel) sel.value = selectedPlannerDay; }
+            const first = f.querySelector("input, select"); if (first) first.focus();
+          }
+        });
+      });
+      /* Changing the Day dropdown in the Add Block form also moves the selection. */
+      document.addEventListener("change", e => {
+        if (e.target && e.target.id === "blockDay") { selectedPlannerDay = e.target.value; renderSchedule(); }
+      });
+      function closeForm(id) { $(id).classList.remove("open"); }
+
+      // Filter nav
+      document.querySelectorAll("[data-filter]").forEach(btn=>{
+        btn.addEventListener("click", ()=>applyFilter(btn.dataset.filter));
+      });
+      // Subject chips
+      document.querySelectorAll(".subject-chip").forEach(chip=>{
+        chip.addEventListener("click", ()=>{
+          const inp = $("hwSubjectInput");
+          if (inp) inp.value = chip.dataset.subject;
+          document.querySelectorAll(".subject-chip").forEach(c=>c.classList.toggle("selected", c===chip));
+        });
+      });
+      const hwSubjectInput = $("hwSubjectInput");
+      if (hwSubjectInput) hwSubjectInput.addEventListener("input", ()=>{
+        document.querySelectorAll(".subject-chip").forEach(c=>c.classList.toggle("selected", c.dataset.subject.toLowerCase()===hwSubjectInput.value.trim().toLowerCase()));
+      });
+      /* Notification Centre: slides in from the right edge; opened by the
+         Alerts button in the top-right corner, closed by its X, the dimmed
+         backdrop, or Escape. */
+      let ncOpen = false;
+      const ncPanel = $("ncPanel"), ncScrim = $("ncScrim"), ncOpenBtn = $("ncOpenBtn"), ncCloseBtn = $("ncCloseBtn");
+      function setNcOpen(open) {
+        ncOpen = open;
+        if (!ncPanel) return;
+        ncPanel.classList.toggle("open", open);
+        ncPanel.setAttribute("aria-hidden", String(!open));
+        if (ncOpenBtn) ncOpenBtn.setAttribute("aria-expanded", String(open));
+        if (ncScrim) {
+          if (open) {
+            ncScrim.hidden = false;
+            requestAnimationFrame(() => ncScrim.classList.add("show"));
+          } else {
+            ncScrim.classList.remove("show");
+            ncScrim.hidden = true;
+          }
+        }
+        if (open && ncCloseBtn) ncCloseBtn.focus();
+        if (!open && ncOpenBtn && ncPanel.contains(document.activeElement)) ncOpenBtn.focus();
+      }
+      if (ncOpenBtn) ncOpenBtn.addEventListener("click", () => setNcOpen(!ncOpen));
+      if (ncCloseBtn) ncCloseBtn.addEventListener("click", () => setNcOpen(false));
+      if (ncScrim) ncScrim.addEventListener("click", () => setNcOpen(false));
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && ncOpen) setNcOpen(false); });
+      let quickCollapsed = true;
+      const quickToggle = $("quickToggle");
+      if (quickToggle) quickToggle.addEventListener("click", ()=>{
+        quickCollapsed = !quickCollapsed;
+        const bar = $("quickBar");
+        if (bar) bar.classList.toggle("collapsed", quickCollapsed);
+        quickToggle.textContent = quickCollapsed ? "Open" : "Minimise";
+        quickToggle.setAttribute("aria-expanded", String(!quickCollapsed));
+      });
+
+      /* Week planner manual clear — the ONLY way the planner is ever emptied.
+         Nothing clears it automatically: no weekly reset, no day rollover
+         (purgeOldDone touches homework/pending only, never the schedule).
+         Two taps so it can't happen by accident. */
+      const clearPlannerBtn = $("clearPlanner");
+      let clearArmed = false, clearTimer = null;
+      if (clearPlannerBtn) clearPlannerBtn.addEventListener("click", () => {
+        if (!clearArmed) {
+          clearArmed = true;
+          clearPlannerBtn.textContent = "Tap again to clear all blocks";
+          clearPlannerBtn.classList.add("confirm");
+          clearTimer = setTimeout(() => {
+            clearArmed = false;
+            clearPlannerBtn.textContent = "Clear planner";
+            clearPlannerBtn.classList.remove("confirm");
+          }, 4000);
+          return;
+        }
+        clearTimeout(clearTimer);
+        clearArmed = false;
+        DAYS.forEach(d => { state.schedule[d] = []; });
+        clearPlannerBtn.textContent = "Clear planner";
+        clearPlannerBtn.classList.remove("confirm");
+        renderAll();
+      });
+
+      document.addEventListener("click", e => {
+        const t = e.target;
+        const dismiss = t.closest("[data-dismiss-alert]");
+        if (dismiss) { dismissedAlerts.add(dismiss.dataset.dismissAlert); renderAlerts(); return; }
+        const selDay = t.closest("[data-select-day]");
+        if (selDay && !t.closest("button, a, input, select")) { selectedPlannerDay = selDay.dataset.selectDay; renderSchedule(); return; }
+        const addDay = t.closest("[data-add-day]");
+        if (addDay) {
+          selectedPlannerDay = addDay.dataset.addDay; renderSchedule();
+          const sel = $("blockDay"); if (sel) sel.value = addDay.dataset.addDay;
+          const bf = $("form-block"); bf.classList.add("open");
+          bf.scrollIntoView({ behavior: "smooth", block: "center" });
+          const lab = bf.querySelector('[name="label"]'); if (lab) lab.focus();
+          return;
+        }
+        const delVision = t.closest("[data-del-vision]");
+        if (delVision) { state.visions = state.visions.filter(v => v.id != delVision.dataset.delVision); renderAll(); return; }
+        const doneHw = t.closest("[data-done-hw]"), delHw = t.closest("[data-del-hw]");
+        const doneP = t.closest("[data-done-pend]"), delP = t.closest("[data-del-pend]");
+        const tick = t.closest("[data-tick]"), delB = t.closest("[data-del-block]");
+        const delProg = t.closest("[data-del-prog]");
+        const setLink = t.closest("[data-set-link]");
+        if (setLink) {
+          const f = $("form-link");
+          f.classList.add("open");
+          const qb = $("quickBar");
+          if (qb && qb.classList.contains("collapsed")) { qb.classList.remove("collapsed"); const qt = $("quickToggle"); if (qt) { qt.textContent = "Minimise"; qt.setAttribute("aria-expanded", "true"); } }
+          f.querySelector('[name="name"]').value = setLink.dataset.setLink;
+          if (typeof updateLinkVisibility === "function") updateLinkVisibility();
+          const urlInput = f.querySelector('[name="url"]');
+          urlInput.focus();
+          f.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (doneHw) { const h = state.homework.find(x => x.id == doneHw.dataset.doneHw); if (h) { h.done = true; h.doneOn = dayKey(personalTodayDate()); } renderAll(); }
+        if (delHw) { const gone = state.homework.find(x => x.id == delHw.dataset.delHw);
+          if (gone && gone.sourceBlockId) { if (!state.autoHwDismissed) state.autoHwDismissed = {};
+            state.autoHwDismissed[gone.sourceBlockId + "|" + dayKey(personalTodayDate())] = true; }
+          state.homework = state.homework.filter(x => x.id != delHw.dataset.delHw); renderAll(); }
+        if (doneP) { const p = state.pending.find(x => x.id == doneP.dataset.donePend); if (p) { p.done = true; p.doneOn = dayKey(personalTodayDate()); } renderAll(); }
+        if (delP) { state.pending = state.pending.filter(x => x.id != delP.dataset.delPend); renderAll(); }
+        if (delProg) { state.programs = state.programs.filter(x => x.id != delProg.dataset.delProg); renderAll(); return; }
+        if (tick) {
+          const p = state.programs.find(x => x.id == tick.dataset.tick);
+          if (p && p.daysDone < p.totalDays) p.daysDone++;
+          renderAll();
+        }
+        const pDec = t.closest("[data-prod-dec]"), pInc = t.closest("[data-prod-inc]");
+        if (pDec) { setProdDay(prodSelectedDay, (getMonthData(prodViewYear, prodViewMonth)[prodSelectedDay - 1] || 0) - 0.5); return; }
+        if (pInc) { setProdDay(prodSelectedDay, (getMonthData(prodViewYear, prodViewMonth)[prodSelectedDay - 1] || 0) + 0.5); return; }
+        if (delB) {
+          const [day, id] = delB.dataset.delBlock.split(":");
+          state.schedule[day] = state.schedule[day].filter(b => b.id != id);
+          if (state.autoHwUsed) delete state.autoHwUsed[id];
+          if (state.autoHwDismissed) Object.keys(state.autoHwDismissed).forEach(k => { if (k.split("|")[0] == id) delete state.autoHwDismissed[k]; });
+          renderAll();
+        }
+      });
+
+      document.addEventListener("submit", e => {
+        const form = e.target;
+        if (form.dataset.logForm) {
+          e.preventDefault();
+          const p = state.programs.find(x => x.id == form.dataset.logForm);
+          const val = form.entry.value.trim();
+          if (p && val) { p.logs.push({ offset: 0, text: val }); }
+          renderAll();
+          return;
+        }
+        const fd = new FormData(form);
+        if (form.id === "form-homework") {
+          e.preventDefault();
+          const res = [];
+          if (String(fd.get("resName") || "").trim() && String(fd.get("resUrl") || "").trim())
+            res.push({ name: String(fd.get("resName")).trim(), url: String(fd.get("resUrl")).trim() });
+          state.homework.push({ id: nid(), title: String(fd.get("title")).trim(), subject: String(fd.get("subject") || "").trim(),
+            due: new Date(personalTodayDate()), done: false, doneOn: null, resources: res });
+          form.reset(); updateHwResVisibility(); document.querySelectorAll(".subject-chip").forEach(c=>c.classList.remove("selected")); closeForm(form.id); renderAll(); if(currentFilter!=="all") applyFilter(currentFilter);
+        }
+        if (form.id === "form-pending") {
+          e.preventDefault();
+          const dueVal = fd.get("due");
+          state.pending.push({ id: nid(), title: String(fd.get("title")).trim(), priority: String(fd.get("priority")),
+            note: String(fd.get("note") || "").trim(),
+            due: dueVal ? startOfDay(new Date(dueVal + "T00:00:00")) : dateAt(2), done: false, doneOn: null });
+          form.reset(); closeForm(form.id); renderAll();
+        }
+        if (form.id === "form-program") {
+          e.preventDefault();
+          const total = parseInt(fd.get("totalDays"), 10);
+          state.programs.push({ id: nid(), name: String(fd.get("name")).trim(),
+            totalDays: isNaN(total) || total < 1 ? 30 : total, startedOffset: 0, daysDone: 0,
+            daily: String(fd.get("daily") || "").trim(), note: String(fd.get("note") || "").trim(), logs: [] });
+          form.reset(); closeForm(form.id); renderAll();
+        }
+        if (form.id === "form-block") {
+          e.preventDefault();
+          const day = String(fd.get("day"));
+          const durRaw = String(fd.get("dur") || "").trim();
+          const newBlock = { start: String(fd.get("start") || "").trim(), dur: durRaw ? parseFloat(durRaw) : 0, label: String(fd.get("label")).trim(), autoHw: !!fd.get("autoHw"), oneTime: !!fd.get("oneTime") };
+          if (fd.get("applyAll")) {
+            DAYS.forEach(d => state.schedule[d].push({ id: nid(), start: newBlock.start, dur: newBlock.dur, label: newBlock.label, autoHw: newBlock.autoHw, oneTime: newBlock.oneTime }));
+          } else {
+            state.schedule[day].push({ id: nid(), start: newBlock.start, dur: newBlock.dur, label: newBlock.label, autoHw: newBlock.autoHw, oneTime: newBlock.oneTime });
+          }
+          form.reset(); closeForm(form.id); renderAll();
+        }
+        if (form.id === "form-vision") {
+          e.preventDefault();
+          const text = String(fd.get("text") || "").trim();
+          if (text) state.visions.push({ id: nid(), text });
+          form.reset(); closeForm(form.id); renderAll();
+        }
+        if (form.id === "form-link") {
+          e.preventDefault();
+          const name = String(fd.get("name") || "").trim(), url = String(fd.get("url") || "").trim();
+          if (!name || !url) return;
+          const existing = state.links.find(l => !l.url && l.name.toLowerCase() === name.toLowerCase());
+          if (existing) existing.url = url; else state.links.push({ id: nid(), name, url });
+          state.homework.forEach(h => h.resources.forEach(r => {
+            if (!r.url && r.name.toLowerCase() === name.toLowerCase()) r.url = url;
+          }));
+          form.reset(); updateLinkVisibility(); closeForm(form.id); renderAll();
+        }
+      });
+
+      /* Productive hours: typing a number for the selected day updates the graph */
+      document.addEventListener("change", e => {
+        const inp = e.target.closest ? e.target.closest("[data-prod-input]") : null;
+        if (inp) { setProdDay(prodSelectedDay, parseFloat(inp.value)); return; }
+      });
+
+      /* "Adjust a day" collapse toggle: the down-arrow button at the bar's
+         corner expands/collapses the editor. It starts collapsed on every
+         load (prodAdjustOpen = false) and stays as he leaves it until he
+         taps the arrow again; re-renders preserve the state. */
+      document.addEventListener("click", e => {
+        const toggle = e.target.closest ? e.target.closest("#prodAdjustToggle") : null;
+        if (!toggle) return;
+        prodAdjustOpen = !prodAdjustOpen;
+        renderProductivity();
+        const newToggle = $("prodAdjustToggle");
+        if (newToggle) newToggle.focus();
+      });
+
+      /* Day picker: the "Day N" button toggles a compact grid popover (no tall
+         native list). Picking a day selects it and the re-render closes the
+         popover; clicking anywhere outside it, or pressing Escape, closes it. */
+      document.addEventListener("click", e => {
+        const pop = $("prodDayPop"), btn = $("prodDayBtn");
+        if (!pop || !btn || !e.target.closest) return;
+        const cell = e.target.closest("[data-prod-day]");
+        if (cell) { prodSelectedDay = parseInt(cell.dataset.prodDay, 10) || 1; renderProductivity(); return; }
+        if (e.target.closest("#prodDayBtn")) {
+          const opening = pop.hidden;
+          pop.hidden = !opening;
+          btn.setAttribute("aria-expanded", String(opening));
+          return;
+        }
+        if (!pop.hidden && !e.target.closest(".day-picker")) {
+          pop.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        const pop = $("prodDayPop"), btn = $("prodDayBtn");
+        if (pop && btn && !pop.hidden) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+      });
+
+      /* Productive hours: step through months — the graph always shows the whole
+         month, with as many days as that month has (28/29/30/31). */
+      const prodPrevBtn = $("prodPrev"), prodNextBtn = $("prodNext");
+      if (prodPrevBtn) prodPrevBtn.addEventListener("click", () => {
+        prodViewMonth--; if (prodViewMonth < 0) { prodViewMonth = 11; prodViewYear--; }
+        prodSelectedDay = 1; renderProductivity();
+      });
+      if (prodNextBtn) prodNextBtn.addEventListener("click", () => {
+        prodViewMonth++; if (prodViewMonth > 11) { prodViewMonth = 0; prodViewYear++; }
+        prodSelectedDay = 1; renderProductivity();
+      });
+
+      /* ---------- Resource link field: only appears once a resource name is typed ---------- */
+      function updateHwResVisibility() {
+        const nameInp = $("hwResNameInput"), wrap = $("hwResUrlWrap");
+        if (!nameInp || !wrap) return;
+        const show = nameInp.value.trim().length > 0;
+        wrap.classList.toggle("show", show);
+        const urlInp = $("hwResUrlInput");
+        if (urlInp) urlInp.required = false;
+        if (!show && urlInp) urlInp.value = "";
+      }
+      function updateLinkVisibility() {
+        const nameInp = $("linkNameInput"), wrap = $("linkUrlWrap");
+        if (!nameInp || !wrap) return;
+        const show = nameInp.value.trim().length > 0;
+        wrap.classList.toggle("show", show);
+        if (!show) { const u = $("linkUrlInput"); if (u) u.value = ""; }
+      }
+      const hwResNameEl = $("hwResNameInput");
+      if (hwResNameEl) hwResNameEl.addEventListener("input", updateHwResVisibility);
+      const linkNameEl = $("linkNameInput");
+      if (linkNameEl) linkNameEl.addEventListener("input", updateLinkVisibility);
+
+      /* ---------- init ---------- */
+      $("dateLine").textContent = fmtFull(today) + " · Your day: 5 AM – 4 AM (IST)";
+      const daySel = $("blockDay");
+      daySel.innerHTML = DAYS.map(d => '<option value="' + d + '"' + (d === todayName ? " selected" : "") + '>' + d + '</option>').join("");
+      document.querySelectorAll('input[type="date"]').forEach(inp => { inp.value = isoDate(today); });
+      updateHwResVisibility();
+      updateLinkVisibility();
+      renderAll();
+      /* If the page stays open across 5 AM IST, roll over to the new personal day:
+         refresh the date and clear yesterday's done tasks automatically. */
+      setInterval(() => {
+        const key = dayKey(personalTodayDate());
+        if (key !== currentDayKey) {
+          currentDayKey = key;
+          $("dateLine").textContent = fmtFull(personalTodayDate()) + " · Your day: 5 AM – 4 AM (IST)";
+          renderAll();
+        }
+      }, 60000);
+    </script>
+  </body>
+</html>
